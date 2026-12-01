@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { BirdBadge } from "./bird-badge";
 
 const links = [
+  ["Party", "#holiday-party"],
   ["About", "#about"],
   ["Guidelines", "#guidelines"],
   ["Committee", "#committee"],
@@ -62,7 +63,8 @@ export function SiteNav() {
         >
           <BirdBadge id="nav-logo" className="h-11 w-11 sm:h-[3.25rem] sm:w-[3.25rem]" />
           <span className="text-[0.88rem] font-extrabold leading-tight tracking-tight text-slate-950 sm:text-lg lg:text-[1.2rem]">
-            Mockingbird Hill Neighborhood Association
+            <span className="block sm:inline">Mockingbird Hill</span>{" "}
+            <span className="block sm:inline">Neighborhood Association</span>
           </span>
         </a>
         <div className="hidden shrink-0 items-center gap-0.5 lg:flex">
