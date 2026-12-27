@@ -13,7 +13,6 @@ export function PhotoCarousel({ photos, compact = false }: { photos: CarouselPho
   const resumeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [perView, setPerView] = useState(compact ? 2 : 3);
   const [activePage, setActivePage] = useState(0);
-  const [paused, setPaused] = useState(false);
 
   const getMetrics = useCallback(() => {
     const track = trackRef.current;
@@ -54,8 +53,8 @@ export function PhotoCarousel({ photos, compact = false }: { photos: CarouselPho
     [getMetrics, photos.length],
   );
 
-  const stepPage = useCallback(
-    (direction: 1 | -1) => {
+  const advancePage = useCallback(
+    () => {
       const track = trackRef.current;
       if (!track) return;
       const { stepSize, visible, maxScroll } = getMetrics();
@@ -64,21 +63,20 @@ export function PhotoCarousel({ photos, compact = false }: { photos: CarouselPho
       const current = track.scrollLeft >= maxScroll - 1
         ? totalPages - 1
         : Math.round(track.scrollLeft / (visible * stepSize));
-      const next = (current + direction + totalPages) % totalPages;
-      scrollToPage(next);
+      scrollToPage(current + 1);
     },
     [getMetrics, photos.length, scrollToPage],
   );
 
   useEffect(() => {
-    if (photos.length <= perView || paused) return;
+    if (photos.length <= perView) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const id = setInterval(() => {
       if (interactingRef.current || document.hidden) return;
-      stepPage(1);
+      advancePage();
     }, AUTOPLAY_MS);
     return () => clearInterval(id);
-  }, [photos.length, perView, paused, stepPage]);
+  }, [photos.length, perView, advancePage]);
 
   useEffect(() => {
     return () => {
@@ -108,9 +106,6 @@ export function PhotoCarousel({ photos, compact = false }: { photos: CarouselPho
     const page = pageWidth > 0 ? Math.round(track.scrollLeft / pageWidth) : 0;
     setActivePage(Math.min(Math.max(0, page), totalPages - 1));
   };
-
-  const arrowButton =
-    "flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-800 shadow-sm transition hover:border-blue-900 hover:bg-blue-900 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500";
 
   if (photos.length === 0) return null;
 
@@ -145,80 +140,27 @@ export function PhotoCarousel({ photos, compact = false }: { photos: CarouselPho
       </div>
 
       {pageCount > 1 && (
-        <div className="mt-2 flex items-center justify-between gap-2 sm:mt-4 sm:gap-4">
-          <div className="flex items-center gap-2">
-            {Array.from({ length: pageCount }).map((_, index) => (
-              <button
-                key={index}
-                type="button"
-                aria-label={`Show photo set ${index + 1} of ${pageCount}`}
-                aria-current={index === activePage}
-                onClick={() => {
-                  holdInteraction();
-                  scrollToPage(index);
-                }}
-                className={`hidden h-2 rounded-full transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:block ${
-                  index === activePage
-                    ? "w-8 bg-blue-900"
-                    : "w-2.5 bg-slate-300 hover:bg-slate-400"
-                }`}
-              />
-            ))}
-            <span className="whitespace-nowrap text-xs font-semibold tabular-nums text-slate-500 sm:ml-2">
-              {Math.min(activePage + 1, pageCount)} / {pageCount}
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2">
+        <div className="mt-2 flex items-center justify-center gap-2 sm:mt-4">
+          {Array.from({ length: pageCount }).map((_, index) => (
             <button
+              key={index}
               type="button"
-              aria-label={paused ? "Resume auto-rotation" : "Pause auto-rotation"}
-              onClick={() => setPaused((v) => !v)}
-              className="flex h-10 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 text-xs font-bold text-slate-600 shadow-sm transition hover:border-slate-300 hover:text-slate-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-            >
-              {paused ? (
-                <>
-                  <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current" aria-hidden="true">
-                    <path d="M8 5v14l11-7z" />
-                  </svg>
-                  <span>Play</span>
-                </>
-              ) : (
-                <>
-                  <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current" aria-hidden="true">
-                    <path d="M6 5h4v14H6zm8 0h4v14h-4z" />
-                  </svg>
-                  <span>Pause</span>
-                </>
-              )}
-            </button>
-            <button
-              type="button"
-              aria-label="Previous photos"
+              aria-label={`Show photo set ${index + 1} of ${pageCount}`}
+              aria-current={index === activePage}
               onClick={() => {
                 holdInteraction();
-                stepPage(-1);
+                scrollToPage(index);
               }}
-              className={arrowButton}
-            >
-              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M15 18l-6-6 6-6" />
-              </svg>
-            </button>
-            <button
-              type="button"
-              aria-label="Next photos"
-              onClick={() => {
-                holdInteraction();
-                stepPage(1);
-              }}
-              className={arrowButton}
-            >
-              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M9 6l6 6-6 6" />
-              </svg>
-            </button>
-          </div>
+              className={`hidden h-2 rounded-full transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:block ${
+                index === activePage
+                  ? "w-8 bg-blue-900"
+                  : "w-2.5 bg-slate-300 hover:bg-slate-400"
+              }`}
+            />
+          ))}
+          <span className="whitespace-nowrap text-xs font-semibold tabular-nums text-slate-500 sm:ml-2">
+            {Math.min(activePage + 1, pageCount)} / {pageCount}
+          </span>
         </div>
       )}
     </div>
