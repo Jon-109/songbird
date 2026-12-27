@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { BirdBadge } from "./bird-badge";
 
 const links = [
-  ["Party", "#holiday-party"],
   ["About", "#about"],
   ["Guidelines", "#guidelines"],
   ["Board", "#committee"],
@@ -55,13 +54,13 @@ export function SiteNav() {
           : "border-slate-200/70 bg-white/95 backdrop-blur-md"
       }`}
     >
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:h-[4.25rem] sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4 sm:h-[4.25rem] sm:px-6 lg:px-8">
         <a
           href="#top"
           className="flex min-w-0 items-center gap-2.5 sm:gap-3.5"
           onClick={() => setOpen(false)}
         >
-          <BirdBadge id="nav-logo" className="h-11 w-11 sm:h-[3.25rem] sm:w-[3.25rem]" />
+          <BirdBadge id="nav-logo" className="h-9 w-9 shrink-0 sm:h-[3.25rem] sm:w-[3.25rem]" />
           <span className="text-[0.88rem] font-extrabold leading-tight tracking-tight text-slate-950 sm:text-lg lg:text-[1.2rem]">
             <span className="block sm:inline">Mockingbird Hill</span>{" "}
             <span className="block sm:inline">Neighborhood Association</span>
@@ -88,7 +87,7 @@ export function SiteNav() {
       </div>
       {open && (
         <div className="border-t border-slate-200/80 bg-white/98 px-4 pb-3 pt-2 backdrop-blur-xl lg:hidden">
-          <div className="grid gap-1">
+          <div className="grid grid-cols-2 gap-1">
             {links.map(([label, href]) => (
               <a
                 key={href}

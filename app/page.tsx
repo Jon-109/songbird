@@ -1,5 +1,4 @@
 import { readdirSync } from "fs";
-import Image from "next/image";
 import path from "path";
 import { PhotoCarousel, type CarouselPhoto } from "@/components/photo-carousel";
 import { BirdBadge } from "@/components/bird-badge";
@@ -94,51 +93,21 @@ const electionSchedule = [
   ["January 18", "Announcement of elected board members"],
 ] as const;
 
-const holidayStops = [
+const holidayDinnerPhotos: CarouselPhoto[] = [
   {
-    time: "5:30–6:15 PM",
-    course: "Appetizers",
-    host: "BK’s home",
-    team: "BK Kensey · Jo Azios · Sylvia Martinez · Marya Arrington",
-    note: "Appetizers, conversation, and holiday cheer.",
-    stepAccent: "bg-red-600",
-    timeAccent: "bg-red-50 text-red-800 ring-red-200",
-  },
-  {
-    time: "6:30–7:15 PM",
-    course: "Main Course",
-    host: "Rosantina’s home",
-    team: "Rosantina Aranda · Vicki Vaughan · Earline Laguerela",
-    note: "Dinner at Rosantina’s after the caroling stroll.",
-    stepAccent: "bg-emerald-700",
-    timeAccent: "bg-emerald-50 text-emerald-800 ring-emerald-200",
-  },
-  {
-    time: "7:30 PM",
-    course: "Dessert",
-    host: "Jo Azios’s home",
-    team: "Jo Azios · Victoria V. · Pearl Fernandez · Sylvia Martinez",
-    note: "Dessert, more cheer, and perhaps a few encore carols.",
-    stepAccent: "bg-blue-900",
-    timeAccent: "bg-blue-50 text-blue-900 ring-blue-200",
-  },
-] as const;
-
-const holidayDinnerPhotos = [
-  {
-    file: "buffet.jpg",
+    src: "/photos/holiday-dinner/buffet.jpg",
     alt: "Christmas dinner buffet with chicken platters, croissants, and holiday decorations",
   },
   {
-    file: "chicken-platters.jpg",
+    src: "/photos/holiday-dinner/chicken-platters.jpg",
     alt: "Two platters of roasted chicken and croissants on a red-and-white table",
   },
   {
-    file: "roasted-chicken.jpg",
+    src: "/photos/holiday-dinner/roasted-chicken.jpg",
     alt: "Roasted chicken garnished with rosemary, peppers, and lemon on a bed of greens",
   },
   {
-    file: "beverage-table.jpg",
+    src: "/photos/holiday-dinner/beverage-table.jpg",
     alt: "Holiday drinks table with wine, glasses, an ice bucket, and festive plates",
   },
 ];
@@ -153,11 +122,13 @@ const cardLift =
   "transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md hover:shadow-slate-950/5";
 
 function SectionHeader({
+  id,
   eyebrow,
   title,
   subtitle,
   align = "left",
 }: {
+  id?: string;
   eyebrow: string;
   title: string;
   subtitle?: string;
@@ -165,16 +136,16 @@ function SectionHeader({
 }) {
   const centered = align === "center";
   return (
-    <Reveal className={`mb-5 w-full ${centered ? "text-center" : ""}`}>
+    <Reveal className={`mb-3 w-full sm:mb-5 ${centered ? "text-center" : ""}`}>
       <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[0.68rem] font-extrabold uppercase tracking-[0.18em] text-emerald-800">
         <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
         {eyebrow}
       </span>
-      <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-950 sm:text-[1.75rem] lg:whitespace-nowrap lg:text-[1.95rem]">
+      <h2 id={id} className="mt-1.5 text-[1.35rem] leading-tight font-extrabold tracking-tight text-slate-950 sm:mt-2 sm:text-[1.75rem] lg:text-[1.95rem]">
         {title}
       </h2>
       {subtitle && (
-        <p className="mt-1 text-sm leading-6 text-slate-600 sm:text-[0.95rem] lg:whitespace-nowrap">
+        <p className="mt-1 text-sm leading-5 text-slate-600 sm:text-[0.95rem] sm:leading-6">
           {subtitle}
         </p>
       )}
@@ -182,40 +153,10 @@ function SectionHeader({
   );
 }
 
-function CandyCaneIcon({ className = "" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 32 56" className={className} aria-hidden="true">
-      <path
-        d="M26 52V18c0-7-5-12-12-12S2 11 2 18v5"
-        fill="none"
-        stroke="#fecaca"
-        strokeWidth="9"
-        strokeLinecap="round"
-      />
-      <path
-        d="M26 52V18c0-7-5-12-12-12S2 11 2 18v5"
-        fill="none"
-        stroke="#dc2626"
-        strokeWidth="7"
-        strokeLinecap="round"
-      />
-      <path
-        d="M26 52V18c0-7-5-12-12-12S2 11 2 18v5"
-        fill="none"
-        stroke="#fff7ed"
-        strokeWidth="7"
-        strokeLinecap="round"
-        strokeDasharray="7 8"
-      />
-    </svg>
-  );
-}
-
 export default function Home() {
   const photos = getPhotos();
-  const hasChristmasPhotos = photos.some((photo) => photo.src.startsWith("/photos/christmas-party-"));
   return (
-    <main className="min-h-screen overflow-x-hidden bg-slate-50 text-slate-950">
+    <main className="min-h-screen overflow-x-clip bg-slate-50 text-slate-950">
       {/* Slim Top Announcement Banner */}
       <div className="overflow-hidden bg-blue-950 px-3 py-1.5 text-white sm:px-6">
         <div className="mx-auto flex max-w-7xl flex-nowrap items-center justify-center gap-x-2 gap-y-1 whitespace-nowrap text-center text-[0.62rem] font-medium leading-tight sm:flex-wrap sm:whitespace-normal sm:text-xs">
@@ -233,15 +174,15 @@ export default function Home() {
       {/* Hero Section — Top-aligned, Clean Soft Gradient (No Lines) */}
       <section
         id="top"
-        className="relative overflow-hidden border-b border-slate-200/80 bg-gradient-to-br from-sky-50/90 via-white to-emerald-50/75 px-4 pb-8 pt-5 sm:px-6 sm:pb-9 sm:pt-6 lg:px-8"
+        className="relative overflow-hidden border-b border-slate-200/80 bg-gradient-to-br from-sky-50/90 via-white to-emerald-50/75 px-4 pb-5 pt-3.5 sm:px-6 sm:pb-9 sm:pt-6 lg:px-8"
       >
         <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-blue-200/35 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-24 right-0 h-72 w-72 rounded-full bg-emerald-200/35 blur-3xl" />
 
         <div className="relative z-10 mx-auto max-w-7xl">
           {/* Full-width Header directly below nav */}
-          <div className="mb-5">
-            <div className="mb-2.5 inline-flex items-center gap-2 rounded-full border border-blue-900/12 bg-white/90 px-3 py-1 text-xs font-semibold text-blue-950 shadow-xs">
+          <div className="mb-3 sm:mb-5">
+            <div className="mb-1.5 inline-flex items-center gap-2 rounded-full border border-blue-900/12 bg-white/90 px-2.5 py-1 text-[0.68rem] font-semibold text-blue-950 shadow-xs sm:mb-2.5 sm:px-3 sm:text-xs">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
               Serving San Antonio’s District 8 Neighbors Since 1993
             </div>
@@ -253,43 +194,22 @@ export default function Home() {
             </h1>
           </div>
 
-          {/* Top-Aligned Two-Column Row: Compact Left Card | Compact Right Event Card */}
-          <div className="grid items-start gap-5 lg:grid-cols-[1.08fr_0.92fr] lg:gap-6">
+          <div className="grid items-start gap-3 sm:gap-5 lg:grid-cols-[1.08fr_0.92fr] lg:gap-6">
             {/* Left Column Box: 3-line max subheader + inline stats + CTAs */}
-            <div className="min-w-0 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-md shadow-blue-950/5 sm:p-6">
-              <p className="text-sm leading-6 text-slate-600 sm:text-[0.95rem] sm:leading-[1.6rem]">
+            <div className="min-w-0 rounded-2xl border border-slate-200/90 bg-white p-3 shadow-md shadow-blue-950/5 sm:p-6">
+              <p className="text-sm leading-5 text-slate-600 sm:text-[0.95rem] sm:leading-[1.6rem]">
                 Mockingbird Hill Neighborhood Association brings neighbors together to share ideas, protect the character of our tree-lined streets, and stay connected to meetings, seasonal events, and District 8 updates.
               </p>
 
-              <div className="mt-4 hidden flex-wrap items-center gap-2 border-y border-slate-100 py-3 sm:flex">
+              <ul className="mt-2.5 grid grid-cols-3 gap-1.5 border-y border-slate-100 py-2 sm:mt-4 sm:flex sm:flex-wrap sm:gap-2 sm:py-3" aria-label="Neighborhood highlights">
                 {neighborhoodStats.map((stat) => (
-                  <span
-                    key={stat.label}
-                    className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-bold ${stat.className}`}
-                  >
+                  <li key={stat.label} className={`flex items-center justify-center rounded-2xl px-1.5 py-1 text-center text-[0.68rem] font-bold leading-tight sm:rounded-full sm:px-3 sm:text-xs ${stat.className}`}>
                     {stat.label}
-                  </span>
+                  </li>
                 ))}
-              </div>
+              </ul>
 
-              <div className="mt-4 overflow-hidden border-y border-slate-100 py-3 sm:hidden" aria-label="Neighborhood highlights">
-                <div className="marquee-track flex w-max items-center">
-                  {[0, 1].map((copy) => (
-                    <div key={copy} className="flex items-center gap-2 pr-2" aria-hidden={copy === 1}>
-                      {neighborhoodStats.map((stat) => (
-                        <span
-                          key={`${copy}-${stat.label}`}
-                          className={`inline-flex shrink-0 items-center rounded-full px-3 py-1 text-xs font-bold ${stat.className}`}
-                        >
-                          {stat.label}
-                        </span>
-                      ))}
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="mt-4 grid grid-cols-2 items-center gap-2.5 sm:flex sm:flex-wrap">
+              <div className="mt-2.5 grid grid-cols-2 items-center gap-2 sm:mt-4 sm:flex sm:flex-wrap sm:gap-2.5">
                 <a
                   href="#about"
                   className="inline-flex items-center justify-center gap-1.5 rounded-full bg-emerald-700 px-2 py-2.5 text-[0.82rem] font-bold text-white shadow-sm transition hover:bg-emerald-600 sm:px-5 sm:text-sm"
@@ -305,20 +225,18 @@ export default function Home() {
                 >
                   Get in Touch
                 </a>
-                {photos.length > 0 && (
-                  <a
-                    href="#photos"
-                    className="col-span-2 inline-flex items-center justify-center justify-self-center px-2.5 py-2 text-sm font-bold text-blue-900 underline decoration-blue-900/35 underline-offset-4 transition hover:text-emerald-800 sm:col-span-1 sm:justify-self-auto"
-                  >
-                    See Community Photos
-                  </a>
-                )}
+                <a
+                  href="#photos"
+                  className="col-span-2 inline-flex items-center justify-center justify-self-center px-2.5 py-1 text-sm font-bold text-blue-900 underline decoration-blue-900/35 underline-offset-4 transition hover:text-emerald-800 sm:col-span-1 sm:justify-self-auto sm:py-2"
+                >
+                  See Community Photos
+                </a>
               </div>
             </div>
 
-            <section id="election" aria-labelledby="election-title" className="min-w-0 rounded-2xl border border-emerald-200/90 bg-white p-4 shadow-md shadow-blue-950/5 sm:p-5">
+            <section id="election" aria-labelledby="election-title" className="min-w-0 rounded-2xl border border-emerald-200/90 bg-white p-3 shadow-md shadow-blue-950/5 sm:p-5">
               <div className="flex items-center gap-3">
-                <BirdBadge id="hero-card-logo" className="h-12 w-12" />
+                <BirdBadge id="hero-card-logo" className="h-10 w-10 shrink-0 sm:h-12 sm:w-12" />
                 <div>
                   <span className="inline-block rounded-full bg-emerald-50 px-2.5 py-0.5 text-[0.64rem] font-extrabold uppercase tracking-[0.15em] text-emerald-800 ring-1 ring-emerald-200">
                     MHNA Executive Board
@@ -328,18 +246,18 @@ export default function Home() {
                   </h2>
                 </div>
               </div>
-              <p className="mt-3 text-sm leading-6 text-slate-600">
+              <p className="mt-2 text-sm leading-5 text-slate-600 sm:mt-3 sm:leading-6">
                 Consider serving on the Mockingbird Hill Neighborhood Association Executive Board or nominating a neighbor who would like to contribute their time, talents, and ideas.
               </p>
-              <dl className="mt-3 divide-y divide-emerald-100 rounded-xl bg-emerald-50/85 px-3 text-sm">
+              <dl className="mt-2 divide-y divide-emerald-100 rounded-xl bg-emerald-50/85 px-2.5 text-sm sm:mt-3 sm:px-3">
                 {electionSchedule.map(([date, milestone]) => (
-                  <div key={date} className="flex flex-wrap justify-between gap-x-3 gap-y-0.5 py-2">
+                  <div key={date} className="grid grid-cols-[5.8rem_minmax(0,1fr)] gap-x-2 py-1.5 leading-5 sm:flex sm:flex-wrap sm:justify-between sm:gap-x-3 sm:py-2">
                     <dt className="font-extrabold text-emerald-900">{date}</dt>
                     <dd className="font-semibold text-slate-700">{milestone}</dd>
                   </div>
                 ))}
               </dl>
-              <p className="mt-3 text-sm leading-6 text-slate-600">
+              <p className="mt-2 text-sm leading-5 text-slate-600 sm:mt-3 sm:leading-6">
                 Email the nominee’s name and proposed board position to{" "}
                 <a href="mailto:mhnamembers@gmail.com" className="font-bold text-blue-900 underline decoration-blue-900/35 underline-offset-4 transition hover:text-emerald-800">
                   mhnamembers@gmail.com
@@ -351,117 +269,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Progressive Holiday Dinner */}
-      <section
-        id="holiday-party"
-        className="relative overflow-hidden border-b border-red-100/80 bg-gradient-to-br from-red-50/85 via-white to-emerald-50/80 px-4 py-7 sm:px-6 sm:py-8 lg:px-8"
-      >
-        <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-red-200/35 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-28 left-0 h-72 w-72 rounded-full bg-emerald-200/35 blur-3xl" />
-
-        <div className="relative z-10 mx-auto max-w-7xl">
-          <SectionHeader
-            eyebrow="Past Holiday Event"
-            title="Progressive Holiday Dinner."
-            subtitle="Three homes, three courses, Christmas carols, and plenty of neighborly cheer along the way."
-          />
-
-          <Reveal>
-            <div className="overflow-hidden rounded-3xl border border-red-100/90 bg-white shadow-lg shadow-red-950/5">
-              <div className="relative overflow-hidden bg-blue-950 px-4 py-4 text-white sm:px-5">
-                <div className="absolute inset-x-0 top-0 h-1.5 bg-[repeating-linear-gradient(135deg,#dc2626_0_12px,#fff7ed_12px_24px,#047857_24px_36px,#fff7ed_36px_48px)]" />
-                <div className="pointer-events-none absolute -right-14 -top-14 h-36 w-36 rounded-full bg-red-500/20 blur-2xl" />
-                <div className="pointer-events-none absolute -bottom-14 left-1/3 h-32 w-32 rounded-full bg-emerald-400/20 blur-2xl" />
-                <CandyCaneIcon className="absolute right-4 top-1/2 hidden h-16 w-10 -translate-y-1/3 rotate-12 opacity-35 sm:block" />
-
-                <div className="relative z-10 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:pr-16">
-                  <div>
-                    <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-red-600 px-3 py-1 text-[0.66rem] font-extrabold uppercase tracking-[0.16em] text-white">
-                      2026 Holiday Dinner
-                    </span>
-                    <h3 className="mt-1.5 text-xl font-extrabold tracking-tight sm:text-2xl">
-                      Saturday, December 5, 2026
-                    </h3>
-                  </div>
-                  <div className="flex flex-nowrap gap-1.5 text-[0.66rem] font-bold text-white sm:flex-wrap sm:gap-2 sm:text-xs">
-                    <span className="whitespace-nowrap rounded-full border border-white/15 bg-white/10 px-2 py-1.5 sm:px-3">5:30 PM</span>
-                    <span className="whitespace-nowrap rounded-full border border-white/15 bg-white/10 px-2 py-1.5 sm:px-3">BYOB</span>
-                    <span className="whitespace-nowrap rounded-full border border-white/15 bg-white/10 px-2 py-1.5 sm:px-3">
-                      <span className="sm:hidden">Caroling</span>
-                      <span className="hidden sm:inline">Caroling between homes</span>
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="divide-y divide-slate-200/90">
-                {holidayStops.map((stop, index) => (
-                  <article key={stop.course} className="relative px-4 py-3 sm:px-5">
-                    <div className={`absolute inset-y-0 left-0 w-1.5 ${stop.stepAccent}`} />
-                    <div className="grid gap-3 pl-2 lg:grid-cols-[8rem_minmax(0,1fr)] lg:items-center">
-                      <div className="flex items-center gap-2.5 lg:flex-col lg:items-start">
-                        <span className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-black text-white ${stop.stepAccent}`}>
-                          {index + 1}
-                        </span>
-                        <span className={`inline-flex justify-center rounded-full px-2.5 py-1 text-[0.68rem] font-extrabold tabular-nums ring-1 ${stop.timeAccent}`}>
-                          {stop.time}
-                        </span>
-                      </div>
-
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                          <h3 className="text-lg font-extrabold tracking-tight text-slate-950">
-                            {stop.course}
-                          </h3>
-                          <span className="text-sm font-bold text-emerald-800">{stop.host}</span>
-                        </div>
-                        <p className="mt-1 text-sm leading-5 text-slate-700">{stop.note}</p>
-                        <p className="mt-1.5 text-sm leading-5 text-slate-600">
-                          <span className="font-extrabold uppercase tracking-[0.12em] text-slate-500">Food team:</span>{" "}
-                          <span className="font-bold text-slate-800">{stop.team}</span>
-                        </p>
-                      </div>
-                    </div>
-                  </article>
-                ))}
-              </div>
-
-              <section id="holiday-thanks" aria-labelledby="holiday-thanks-title" className="border-t border-red-100 bg-red-50/80 p-4 sm:p-5">
-                <h3 id="holiday-thanks-title" className="text-lg font-extrabold tracking-tight text-slate-950">
-                  Thank you, Earline and our hosts!
-                </h3>
-                <p className="mt-1.5 text-sm leading-6 text-slate-700">
-                  A special shout-out to Earline Laguerela for bringing the delicious, beautifully presented roasted chicken, and to BK, Rosantina, and Jo for hosting our Progressive Christmas Dinner.
-                </p>
-                <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                  {holidayDinnerPhotos.map(({ file, alt }) => (
-                    <li key={file} className="relative aspect-[4/3] overflow-hidden rounded-xl border border-red-100 bg-white">
-                      <Image
-                        src={`/photos/holiday-dinner/${file}`}
-                        alt={alt}
-                        fill
-                        sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-                        className="object-contain"
-                      />
-                    </li>
-                  ))}
-                </ul>
-              </section>
-
-              {hasChristmasPhotos && (
-                <div className="border-t border-red-100 bg-red-50/80 px-4 py-3.5 sm:px-5">
-                  <a href="#photos" className="text-sm font-bold text-red-900 underline underline-offset-4 transition hover:text-emerald-800">
-                    See Christmas party photos in the community gallery
-                  </a>
-                </div>
-              )}
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
       {/* Our Story — Structured Bento Grid */}
-      <section id="about" className="bg-dot-slate border-b border-slate-200/80 bg-slate-50 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+      <section id="about" className="bg-dot-slate border-b border-slate-200/80 bg-slate-50 px-4 py-5 sm:px-6 sm:py-10 lg:px-8">
         <div className="mx-auto max-w-7xl">
           <SectionHeader
             eyebrow="Our Story"
@@ -469,10 +278,10 @@ export default function Home() {
             subtitle="For over thirty years, neighbors working side by side have shaped Mockingbird Hill into one of District 8’s most cared-for communities."
           />
 
-          <div className="grid gap-4 lg:grid-cols-[1.28fr_0.92fr] lg:gap-5">
+          <div className="grid gap-2.5 sm:gap-4 lg:grid-cols-[1.28fr_0.92fr] lg:gap-5">
             <Reveal className="h-full">
-              <div className="flex h-full flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs sm:p-6">
-                <div className="space-y-3 text-sm leading-6 text-slate-700 sm:text-[0.95rem] sm:leading-7">
+              <div className="flex h-full flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-3 shadow-xs sm:p-6">
+                <div className="space-y-2 text-sm leading-5 text-slate-700 sm:space-y-3 sm:text-[0.95rem] sm:leading-7">
                   <p className="font-semibold text-slate-900">
                     Since 1993, the Mockingbird Hill Neighborhood Association has served as a welcoming forum for resident ideas and local concerns while responding thoughtfully to changes affecting quality of life.
                   </p>
@@ -484,7 +293,7 @@ export default function Home() {
                   </p>
                 </div>
 
-                <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50 px-4 py-3">
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2 sm:mt-5 sm:gap-3 sm:px-4 sm:py-3">
                   <p className="text-xs font-semibold text-slate-700 sm:text-sm">
                     Every resident voice makes our association stronger.
                   </p>
@@ -498,10 +307,10 @@ export default function Home() {
               </div>
             </Reveal>
 
-            <div className="grid gap-3">
+            <div className="grid gap-2 sm:gap-3">
               {milestones.map((item, idx) => (
                 <Reveal key={item.year} delay={idx * 60}>
-                  <div className={`rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs sm:p-5 ${cardLift}`}>
+                  <div className={`rounded-2xl border border-slate-200/90 bg-white p-3 shadow-xs sm:p-5 ${cardLift}`}>
                     <div className="flex flex-wrap items-center gap-2.5">
                       <span className={`rounded-full px-2.5 py-0.5 text-[0.7rem] font-extrabold tracking-wide ${item.accent}`}>
                         {item.year}
@@ -520,7 +329,7 @@ export default function Home() {
       </section>
 
       {/* Neighborly Notes / Guidelines */}
-      <section id="guidelines" className="border-b border-slate-200/80 bg-white px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+      <section id="guidelines" className="border-b border-slate-200/80 bg-white px-4 py-5 sm:px-6 sm:py-10 lg:px-8">
         <div className="mx-auto max-w-7xl">
           <SectionHeader
             eyebrow="Neighborly Notes"
@@ -528,32 +337,32 @@ export default function Home() {
             align="center"
           />
 
-          <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-2 sm:gap-3.5 lg:grid-cols-4">
             {guidelines.map((item, i) => (
               <Reveal key={item.title} delay={i * 55} className="h-full">
-                <div className={`flex h-full flex-col rounded-2xl border border-slate-200/90 bg-slate-50/70 p-4 shadow-xs ${cardLift} hover:bg-white`}>
+                <div className={`flex h-full flex-col rounded-2xl border border-slate-200/90 bg-slate-50/70 p-2.5 shadow-xs sm:p-4 ${cardLift} hover:bg-white`}>
                   <div className="flex items-center gap-3">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-950 text-xs font-extrabold tracking-wider text-white">
+                    <div aria-hidden="true" className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-950 text-xs font-extrabold tracking-wider text-white sm:flex">
                       {item.label}
                     </div>
                     <h3 className="text-sm font-extrabold leading-snug text-slate-950 sm:text-base">
                       {item.title}
                     </h3>
                   </div>
-                  <p className="mt-2.5 text-xs leading-5 text-slate-600 sm:text-sm sm:leading-6">{item.copy}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-600 sm:mt-2.5 sm:text-sm sm:leading-6">{item.copy}</p>
                 </div>
               </Reveal>
             ))}
           </div>
 
-          <Reveal className="mt-4">
-            <div className="flex flex-col items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/90 px-5 py-3 text-center sm:flex-row sm:text-left">
+          <Reveal className="mt-2.5 sm:mt-4">
+            <div className="flex items-center justify-between gap-2 rounded-2xl border border-emerald-200 bg-emerald-50/90 px-3 py-2 sm:gap-3 sm:px-5 sm:py-3">
               <p className="text-xs font-semibold text-emerald-950 sm:text-sm">
                 Have a neighborhood question, suggestion, or concern? Reach out to an MHNA Executive Board member anytime.
               </p>
               <a
                 href="#contact"
-                className="shrink-0 rounded-full bg-emerald-800 px-4 py-1.5 text-xs font-bold text-white transition hover:bg-emerald-700"
+                className="shrink-0 rounded-full bg-emerald-800 px-2.5 py-2 text-xs font-bold text-white transition hover:bg-emerald-700 sm:px-4"
               >
                 Email MHNA
               </a>
@@ -563,7 +372,7 @@ export default function Home() {
       </section>
 
       {/* Executive Board & District 8 */}
-      <section id="committee" className="border-b border-slate-200/80 bg-slate-50 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+      <section id="committee" className="border-b border-slate-200/80 bg-slate-50 px-4 py-5 sm:px-6 sm:py-10 lg:px-8">
         <div className="mx-auto max-w-7xl">
           <SectionHeader
             eyebrow="2026 Leadership"
@@ -572,15 +381,15 @@ export default function Home() {
             align="center"
           />
 
-          <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-2 sm:gap-3.5 lg:grid-cols-4">
             {board.map(([name, role, initials], i) => (
               <Reveal key={name} delay={i * 55} className="h-full">
-                <div className={`flex h-full items-center gap-3.5 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs ${cardLift}`}>
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-950 to-emerald-700 text-xs font-extrabold text-white shadow-xs">
+                <div className={`flex h-full items-center rounded-2xl border border-slate-200/90 bg-white p-2.5 shadow-xs sm:gap-3.5 sm:p-4 ${cardLift}`}>
+                  <div aria-hidden="true" className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-950 to-emerald-700 text-xs font-extrabold text-white shadow-xs sm:flex">
                     {initials}
                   </div>
                   <div className="min-w-0">
-                    <h3 className="truncate text-sm font-extrabold text-slate-950 sm:text-base">{name}</h3>
+                    <h3 className="text-sm leading-tight font-extrabold text-slate-950 sm:text-base">{name}</h3>
                     <p className="text-[0.7rem] font-bold uppercase tracking-[0.14em] text-emerald-800">
                       {role}
                     </p>
@@ -590,9 +399,9 @@ export default function Home() {
             ))}
           </div>
 
-          <div className="mt-4 grid gap-4 lg:grid-cols-2">
+          <div className="mt-2.5 grid gap-2.5 sm:mt-4 sm:gap-4 lg:grid-cols-2">
             <Reveal className="h-full">
-              <div className={`flex h-full flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs ${cardLift}`}>
+              <div className={`flex h-full flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-3 shadow-xs sm:p-5 ${cardLift}`}>
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h3 className="text-lg font-extrabold text-slate-950">Ivalis Meza Gonzalez</h3>
@@ -600,15 +409,15 @@ export default function Home() {
                       District 8 Councilmember
                     </span>
                   </div>
-                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                    <div className="rounded-xl bg-slate-50 p-3.5">
+                  <div className="mt-2 grid grid-cols-2 gap-2 sm:mt-3 sm:gap-3">
+                    <div className="rounded-xl bg-slate-50 p-2 sm:p-3.5">
                       <p className="text-[0.68rem] font-extrabold uppercase tracking-wider text-slate-500">Downtown Office</p>
                       <p className="mt-0.5 text-xs font-medium text-slate-700 sm:text-sm">City Hall, 100 Military Plaza, SATX 78205</p>
                       <a href="tel:210-207-7086" className="mt-1 inline-block text-xs font-bold text-blue-900 hover:underline sm:text-sm">
                         210-207-7086
                       </a>
                     </div>
-                    <div className="rounded-xl bg-slate-50 p-3.5">
+                    <div className="rounded-xl bg-slate-50 p-2 sm:p-3.5">
                       <p className="text-[0.68rem] font-extrabold uppercase tracking-wider text-slate-500">Constituent Office</p>
                       <p className="mt-0.5 text-xs font-medium text-slate-700 sm:text-sm">8431 Fredericksburg Rd., Ste 114, SATX 78229</p>
                       <a href="tel:210-207-0943" className="mt-1 inline-block text-xs font-bold text-blue-900 hover:underline sm:text-sm">
@@ -634,7 +443,7 @@ export default function Home() {
             </Reveal>
 
             <Reveal className="h-full" delay={65}>
-              <div className={`flex h-full flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs ${cardLift}`}>
+              <div className={`flex h-full flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-3 shadow-xs sm:p-5 ${cardLift}`}>
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
@@ -645,14 +454,14 @@ export default function Home() {
                       District 8 Services
                     </span>
                   </div>
-                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                    <div className="rounded-xl bg-slate-50 p-3.5">
+                  <div className="mt-2 grid grid-cols-2 gap-2 sm:mt-3 sm:gap-3">
+                    <div className="rounded-xl bg-slate-50 p-2 sm:p-3.5">
                       <p className="text-[0.68rem] font-extrabold uppercase tracking-wider text-slate-500">Direct Phone</p>
                       <a href="tel:210-207-0943" className="mt-1 inline-block text-xs font-bold text-blue-900 hover:underline sm:text-sm">
                         210-207-0943
                       </a>
                     </div>
-                    <div className="rounded-xl bg-slate-50 p-3.5">
+                    <div className="rounded-xl bg-slate-50 p-2 sm:p-3.5">
                       <p className="text-[0.68rem] font-extrabold uppercase tracking-wider text-slate-500">Email</p>
                       <a
                         href="mailto:isai.foucherivera@sanantonio.gov"
@@ -672,28 +481,42 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Community Photos Carousel */}
-      {photos.length > 0 && (
-        <section id="photos" className="border-b border-slate-200/80 bg-white px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-          <div className="mx-auto max-w-7xl">
-            <SectionHeader
-              eyebrow="Community Gallery"
-              title="Mockingbird Hill in action."
-              subtitle="Snapshots from recent neighborhood meetings, speakers, and community gatherings."
-            />
+      <section id="photos" aria-labelledby="community-photos-title" className="border-b border-slate-200/80 bg-white px-4 py-5 sm:px-6 sm:py-10 lg:px-8">
+        <div className="mx-auto max-w-7xl">
+          <SectionHeader
+            id="community-photos-title"
+            eyebrow="Community Gallery"
+            title="Mockingbird Hill in action."
+            subtitle="Snapshots from recent neighborhood meetings, speakers, and community gatherings."
+          />
+          {photos.length > 0 && (
             <Reveal>
-              <div className="rounded-2xl border border-slate-200/90 bg-slate-50/80 p-4 shadow-xs sm:p-5">
+              <div className="rounded-2xl border border-slate-200/90 bg-slate-50/80 p-3 shadow-xs sm:p-5">
                 <PhotoCarousel photos={photos} />
               </div>
             </Reveal>
-          </div>
-        </section>
-      )}
+          )}
+
+          <Reveal className={photos.length > 0 ? "mt-3 sm:mt-5" : undefined}>
+            <section id="holiday-thanks" aria-labelledby="holiday-thanks-title" className="grid items-center gap-3 rounded-2xl border border-red-100 bg-red-50/80 p-3 sm:gap-5 sm:p-5 lg:grid-cols-[1fr_2fr]">
+              <div>
+                <h3 id="holiday-thanks-title" className="text-lg font-extrabold tracking-tight text-slate-950">
+                  Thank you, Earline and our hosts!
+                </h3>
+                <p className="mt-1 text-sm leading-5 text-slate-700 sm:leading-6">
+                  A special shout-out to Earline Laguerela for bringing the delicious, beautifully presented roasted chicken, and to BK, Rosantina, and Jo for hosting our Progressive Christmas Dinner.
+                </p>
+              </div>
+              <PhotoCarousel photos={holidayDinnerPhotos} compact />
+            </section>
+          </Reveal>
+        </div>
+      </section>
 
       {/* Community Resources */}
       <section
         id="resources"
-        className="bg-dot-slate border-b border-slate-200/80 bg-slate-50 px-4 py-8 sm:px-6 sm:py-10 lg:px-8"
+        className="bg-dot-slate border-b border-slate-200/80 bg-slate-50 px-4 py-5 sm:px-6 sm:py-10 lg:px-8"
       >
         <div className="mx-auto max-w-7xl">
           <SectionHeader
@@ -703,9 +526,9 @@ export default function Home() {
             align="center"
           />
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-2.5 sm:grid-cols-2 sm:gap-4">
             <Reveal className="h-full">
-              <div className={`flex h-full flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs ${cardLift}`}>
+              <div className={`flex h-full flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-3 shadow-xs sm:p-5 ${cardLift}`}>
                 <div className="flex items-center gap-3.5">
                   <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-950 text-sm font-extrabold text-white shadow-xs">
                     TS
@@ -720,14 +543,14 @@ export default function Home() {
                   </div>
                 </div>
 
-                <div className="mt-4 grid gap-3 border-t border-slate-100 pt-3.5 sm:grid-cols-2">
-                  <div className="rounded-xl bg-slate-50 p-3">
+                <div className="mt-2.5 grid grid-cols-2 gap-2 border-t border-slate-100 pt-2 sm:mt-4 sm:gap-3 sm:pt-3.5">
+                  <div className="rounded-xl bg-slate-50 p-2 sm:p-3">
                     <p className="text-[0.68rem] font-extrabold uppercase tracking-wider text-slate-500">Office</p>
                     <a href="tel:210-371-9714" className="mt-0.5 inline-block text-xs font-bold text-slate-900 hover:text-blue-900 hover:underline sm:text-sm">
                       210-371-9714
                     </a>
                   </div>
-                  <div className="rounded-xl bg-slate-50 p-3">
+                  <div className="rounded-xl bg-slate-50 p-2 sm:p-3">
                     <p className="text-[0.68rem] font-extrabold uppercase tracking-wider text-slate-500">Email</p>
                     <a href="mailto:Quartrez.Scipio@sanantonio.gov" className="mt-0.5 inline-block break-all text-xs font-bold text-slate-900 hover:text-blue-900 hover:underline sm:text-sm">
                       Quartrez.Scipio@sanantonio.gov
@@ -738,7 +561,7 @@ export default function Home() {
             </Reveal>
 
             <Reveal className="h-full" delay={65}>
-              <div className={`flex h-full flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs ${cardLift}`}>
+              <div className={`flex h-full flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-3 shadow-xs sm:p-5 ${cardLift}`}>
                 <div className="flex items-center gap-3.5">
                   <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-800 text-sm font-extrabold text-white shadow-xs">
                     HM
@@ -753,20 +576,20 @@ export default function Home() {
                   </div>
                 </div>
 
-                <div className="mt-4 grid gap-3 border-t border-slate-100 pt-3.5 sm:grid-cols-3">
-                  <div className="rounded-xl bg-slate-50 p-3">
+                <div className="mt-2.5 grid grid-cols-2 gap-2 border-t border-slate-100 pt-2 sm:mt-4 sm:grid-cols-3 sm:gap-3 sm:pt-3.5">
+                  <div className="rounded-xl bg-slate-50 p-2 sm:p-3">
                     <p className="text-[0.68rem] font-extrabold uppercase tracking-wider text-slate-500">Office</p>
                     <a href="tel:210-207-7169" className="mt-0.5 inline-block text-xs font-bold text-slate-900 hover:text-blue-900 hover:underline sm:text-sm">
                       210-207-7169
                     </a>
                   </div>
-                  <div className="rounded-xl bg-slate-50 p-3">
+                  <div className="rounded-xl bg-slate-50 p-2 sm:p-3">
                     <p className="text-[0.68rem] font-extrabold uppercase tracking-wider text-slate-500">Cell</p>
                     <a href="tel:210-382-9226" className="mt-0.5 inline-block text-xs font-bold text-slate-900 hover:text-blue-900 hover:underline sm:text-sm">
                       210-382-9226
                     </a>
                   </div>
-                  <div className="rounded-xl bg-slate-50 p-3">
+                  <div className="col-span-2 rounded-xl bg-slate-50 p-2 sm:col-span-1 sm:p-3">
                     <p className="text-[0.68rem] font-extrabold uppercase tracking-wider text-slate-500">Email</p>
                     <a href="mailto:Hunter.mccampbell@sanantonio.gov" className="mt-0.5 inline-block break-all text-xs font-bold text-slate-900 hover:text-blue-900 hover:underline">
                       Hunter.mccampbell@sanantonio.gov
@@ -782,10 +605,10 @@ export default function Home() {
       {/* Get Connected CTA — Clean Soft Gradient Matching Hero (No Grid Lines) */}
       <section
         id="contact"
-        className="relative overflow-hidden bg-gradient-to-br from-sky-50/90 via-white to-emerald-50/80 px-4 py-8 sm:px-6 sm:py-10 lg:px-8"
+        className="relative overflow-hidden bg-gradient-to-br from-sky-50/90 via-white to-emerald-50/80 px-4 py-5 sm:px-6 sm:py-10 lg:px-8"
       >
         <Reveal className="relative z-10 mx-auto max-w-7xl">
-          <div className="grid gap-5 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-md shadow-blue-950/5 sm:p-7 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
+          <div className="grid gap-2.5 rounded-2xl border border-slate-200/90 bg-white p-3 shadow-md shadow-blue-950/5 sm:gap-5 sm:p-7 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
             <div>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[0.68rem] font-extrabold uppercase tracking-[0.18em] text-emerald-800">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
@@ -798,7 +621,7 @@ export default function Home() {
                 Reach out to the association or say hello at an upcoming meeting.
               </p>
             </div>
-            <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/70 p-4 sm:p-5">
+            <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/70 p-3 sm:p-5">
               <p className="text-[0.7rem] font-extrabold uppercase tracking-[0.18em] text-emerald-900">
                 Association Email
               </p>
@@ -816,8 +639,8 @@ export default function Home() {
         </Reveal>
       </section>
 
-      <footer className="bg-blue-950 px-4 py-5 text-slate-300 sm:px-6 lg:px-8">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 text-center md:flex-row md:text-left">
+      <footer className="bg-blue-950 px-4 py-3 text-slate-300 sm:px-6 sm:py-5 lg:px-8">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 text-center sm:gap-3 md:flex-row md:text-left">
           <div className="flex items-center gap-3">
             <BirdBadge id="footer-logo" className="h-9 w-9" />
             <span className="text-sm font-extrabold text-white">

@@ -15,7 +15,13 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 4.5rem;
+  scroll-padding-top: 4rem;
+}
+
+@media (min-width: 40rem) {
+  html {
+    scroll-padding-top: 4.5rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -38,25 +44,6 @@ body {
 .bg-dot-slate {
   background-image: radial-gradient(rgba(15, 23, 42, 0.055) 1px, transparent 1px);
   background-size: 22px 22px;
-}
-
-@keyframes marquee-x {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-.marquee-track {
-  animation: marquee-x 18s linear infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .marquee-track {
-    animation: none;
-  }
 }
 
 ::selection {
