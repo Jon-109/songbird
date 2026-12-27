@@ -506,6 +506,13 @@ export default function Home() {
                 <p className="mt-1 text-sm leading-5 text-slate-700 sm:leading-6">
                   A special shout-out to Earline Laguerela for bringing the delicious, beautifully presented roasted chicken, and to BK, Rosantina, and Jo for hosting our Progressive Christmas Dinner.
                 </p>
+                <p className="mt-2 text-sm leading-5 text-slate-700 sm:leading-6">
+                  Have Christmas party photos to share on the website? Email them to Rosantina at{" "}
+                  <a href="mailto:rosantinaaranda@gmail.com" className="font-bold text-blue-900 underline underline-offset-4 transition hover:text-emerald-800">
+                    rosantinaaranda@gmail.com
+                  </a>
+                  .
+                </p>
               </div>
               <PhotoCarousel photos={holidayDinnerPhotos} compact />
             </section>
