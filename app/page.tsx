@@ -1,4 +1,5 @@
 import { readdirSync } from "fs";
+import Image from "next/image";
 import path from "path";
 import { PhotoCarousel, type CarouselPhoto } from "@/components/photo-carousel";
 import { BirdBadge } from "@/components/bird-badge";
@@ -8,6 +9,15 @@ import { BackToTop } from "@/components/back-to-top";
 
 const focalOverrides: Record<string, string> = {
   "IMG_1128.jpg": "50% 15%",
+  "christmas-party-01.jpg": "50% 45%",
+  "christmas-party-02.jpg": "50% 38%",
+  "christmas-party-03.jpg": "50% 75%",
+};
+
+const photoAltOverrides: Record<string, string> = {
+  "christmas-party-01.jpg": "Two guests at a Christmas party table with holiday plates and a silver tree centerpiece",
+  "christmas-party-02.jpg": "Two guests smiling at a Christmas party table decorated in red and white",
+  "christmas-party-03.jpg": "Neighbors sharing Christmas dinner around a long table with a red runner and candles",
 };
 
 function getPhotos(): CarouselPhoto[] {
@@ -22,7 +32,7 @@ function getPhotos(): CarouselPhoto[] {
     .sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" }))
     .map((file, index) => ({
       src: `/photos/${file}`,
-      alt: `Mockingbird Hill community photo ${index + 1}`,
+      alt: photoAltOverrides[file] ?? `Mockingbird Hill community photo ${index + 1}`,
       objectPosition: focalOverrides[file],
     }));
 }
@@ -71,11 +81,17 @@ const guidelines = [
   },
 ];
 
-const committee = [
+const board = [
   ["Vicki Vaughan", "President", "VV"],
   ["Warren Young", "Vice President", "WY"],
   ["Victoria Valerga", "Secretary", "VV"],
   ["Rosantina Aranda", "Treasurer", "RA"],
+] as const;
+
+const electionSchedule = [
+  ["January 10", "Nomination deadline"],
+  ["January 11–17", "Voting period"],
+  ["January 18", "Announcement of elected board members"],
 ] as const;
 
 const holidayStops = [
@@ -85,9 +101,6 @@ const holidayStops = [
     host: "BK’s home",
     team: "BK Kensey · Jo Azios · Sylvia Martinez · Marya Arrington",
     note: "Appetizers, conversation, and holiday cheer.",
-    contactInstruction: "Call or text BK",
-    phone: "210-818-8834",
-    tel: "+12108188834",
     stepAccent: "bg-red-600",
     timeAccent: "bg-red-50 text-red-800 ring-red-200",
   },
@@ -97,9 +110,6 @@ const holidayStops = [
     host: "Rosantina’s home",
     team: "Rosantina Aranda · Vicki Vaughan · Earline Laguerela",
     note: "Dinner at Rosantina’s after the caroling stroll.",
-    contactInstruction: "Text Rosantina",
-    phone: "210-819-1156",
-    tel: "+12108191156",
     stepAccent: "bg-emerald-700",
     timeAccent: "bg-emerald-50 text-emerald-800 ring-emerald-200",
   },
@@ -109,13 +119,29 @@ const holidayStops = [
     host: "Jo Azios’s home",
     team: "Jo Azios · Victoria V. · Pearl Fernandez · Sylvia Martinez",
     note: "Dessert, more cheer, and perhaps a few encore carols.",
-    contactInstruction: "Call or text Jo",
-    phone: "210-473-2248",
-    tel: "+12104732248",
     stepAccent: "bg-blue-900",
     timeAccent: "bg-blue-50 text-blue-900 ring-blue-200",
   },
 ] as const;
+
+const holidayDinnerPhotos = [
+  {
+    file: "buffet.jpg",
+    alt: "Christmas dinner buffet with chicken platters, croissants, and holiday decorations",
+  },
+  {
+    file: "chicken-platters.jpg",
+    alt: "Two platters of roasted chicken and croissants on a red-and-white table",
+  },
+  {
+    file: "roasted-chicken.jpg",
+    alt: "Roasted chicken garnished with rosemary, peppers, and lemon on a bed of greens",
+  },
+  {
+    file: "beverage-table.jpg",
+    alt: "Holiday drinks table with wine, glasses, an ice bucket, and festive plates",
+  },
+];
 
 const neighborhoodStats = [
   { label: "Est. 1993 · 30+ Years Active", className: "bg-slate-100 text-slate-800" },
@@ -187,26 +213,17 @@ function CandyCaneIcon({ className = "" }: { className?: string }) {
 
 export default function Home() {
   const photos = getPhotos();
+  const hasChristmasPhotos = photos.some((photo) => photo.src.startsWith("/photos/christmas-party-"));
   return (
     <main className="min-h-screen overflow-x-hidden bg-slate-50 text-slate-950">
       {/* Slim Top Announcement Banner */}
       <div className="overflow-hidden bg-blue-950 px-3 py-1.5 text-white sm:px-6">
         <div className="mx-auto flex max-w-7xl flex-nowrap items-center justify-center gap-x-2 gap-y-1 whitespace-nowrap text-center text-[0.62rem] font-medium leading-tight sm:flex-wrap sm:whitespace-normal sm:text-xs">
-          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-red-600 px-1.5 py-0.5 text-[0.56rem] font-extrabold uppercase tracking-[0.1em] text-white sm:gap-1.5 sm:px-2 sm:text-[0.6rem] sm:tracking-[0.15em]">
-            Holiday Event
-          </span>
-          <span className="font-semibold text-white sm:hidden">
-            Progressive Holiday Dinner — Dec 5 · 5:30 PM · BYOB
-          </span>
-          <span className="hidden font-semibold text-white sm:inline">
-            Progressive Holiday Dinner — Saturday, December 5 · 5:30 PM · BYOB
-          </span>
-          <span className="hidden text-blue-300 sm:inline">•</span>
           <a
-            href="#holiday-party"
-            className="hidden font-bold text-blue-100 underline decoration-blue-300/60 underline-offset-4 transition hover:text-white sm:inline"
+            href="#election"
+            className="font-bold text-blue-100 underline decoration-blue-300/60 underline-offset-4 transition hover:text-white"
           >
-            View itinerary
+            2027 Board Election · Nominations due January 10
           </a>
         </div>
       </div>
@@ -299,60 +316,37 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Right Column Box: Holiday Party Summary */}
-            <div className="relative min-w-0 overflow-hidden rounded-2xl border border-red-100/90 bg-white p-4 shadow-md shadow-red-950/5 sm:p-5">
-              <div className="absolute inset-x-0 top-0 h-1.5 bg-[repeating-linear-gradient(135deg,#dc2626_0_12px,#fff7ed_12px_24px,#047857_24px_36px,#fff7ed_36px_48px)]" />
-              <CandyCaneIcon className="absolute right-2 bottom-3 h-16 w-10 rotate-12 opacity-25" />
-
-              <div className="relative z-10">
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex min-w-0 items-center gap-3">
-                    <BirdBadge id="hero-card-logo" className="h-12 w-12" />
-                    <div className="min-w-0">
-                      <span className="inline-block rounded-full bg-red-50 px-2.5 py-0.5 text-[0.64rem] font-extrabold uppercase tracking-[0.15em] text-red-700 ring-1 ring-red-200">
-                        Holiday Event
-                      </span>
-                      <h2 className="mt-1 text-lg font-extrabold tracking-tight text-slate-950 sm:text-xl">
-                        Progressive Holiday Dinner
-                      </h2>
-                      <p className="text-xs font-semibold text-slate-600 sm:text-sm">
-                        Saturday, December 5, 2026 · 5:30 PM
-                      </p>
-                    </div>
-                  </div>
-                  <div className="hidden shrink-0 flex-col items-center justify-center rounded-xl border border-red-100 bg-red-50/80 px-3 py-1.5 text-center sm:flex">
-                    <span className="text-[0.62rem] font-extrabold uppercase tracking-widest text-red-700">Dec</span>
-                    <span className="text-xl font-black leading-none text-slate-950">05</span>
-                  </div>
-                </div>
-
-                <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                  <div className="rounded-xl border border-red-100 bg-red-50/75 px-3 py-2.5">
-                    <p className="text-[0.66rem] font-extrabold uppercase tracking-[0.14em] text-red-700">Three Homes</p>
-                    <p className="text-sm font-bold text-slate-900">Appetizers · Dinner · Dessert</p>
-                  </div>
-                  <div className="rounded-xl border border-emerald-200/80 bg-emerald-50/85 px-3 py-2.5">
-                    <p className="text-[0.66rem] font-extrabold uppercase tracking-[0.14em] text-emerald-800">BYOB + Carols</p>
-                    <p className="text-sm font-bold text-slate-900">A merry neighborhood stroll</p>
-                  </div>
-                </div>
-
-                <div className="mt-3 flex flex-col items-center gap-2 border-t border-slate-100 pt-3 text-center sm:flex-row sm:flex-wrap sm:gap-3 sm:text-left">
-                  <a
-                    href="#holiday-party"
-                    className="inline-flex items-center justify-center gap-1.5 rounded-full bg-red-700 px-4.5 py-2 text-sm font-bold text-white shadow-sm transition hover:bg-red-600"
-                  >
-                    View Full Itinerary
-                    <svg viewBox="0 0 20 20" className="h-4 w-4" fill="currentColor" aria-hidden="true">
-                      <path fillRule="evenodd" d="M10 3a.75.75 0 01.75.75v10.638l3.96-4.158a.75.75 0 111.08 1.04l-5.25 5.5a.75.75 0 01-1.08 0l-5.25-5.5a.75.75 0 111.08-1.04l4.158 3.96V3.75A.75.75 0 0110 3z" clipRule="evenodd" />
-                    </svg>
-                  </a>
-                  <p className="text-xs font-semibold leading-5 text-slate-600">
-                    Full schedule and food-team contacts below
-                  </p>
+            <section id="election" aria-labelledby="election-title" className="min-w-0 rounded-2xl border border-emerald-200/90 bg-white p-4 shadow-md shadow-blue-950/5 sm:p-5">
+              <div className="flex items-center gap-3">
+                <BirdBadge id="hero-card-logo" className="h-12 w-12" />
+                <div>
+                  <span className="inline-block rounded-full bg-emerald-50 px-2.5 py-0.5 text-[0.64rem] font-extrabold uppercase tracking-[0.15em] text-emerald-800 ring-1 ring-emerald-200">
+                    MHNA Executive Board
+                  </span>
+                  <h2 id="election-title" className="mt-1 text-lg font-extrabold tracking-tight text-slate-950 sm:text-xl">
+                    2027 Election Schedule
+                  </h2>
                 </div>
               </div>
-            </div>
+              <p className="mt-3 text-sm leading-6 text-slate-600">
+                Consider serving on the Mockingbird Hill Neighborhood Association Executive Board or nominating a neighbor who would like to contribute their time, talents, and ideas.
+              </p>
+              <dl className="mt-3 divide-y divide-emerald-100 rounded-xl bg-emerald-50/85 px-3 text-sm">
+                {electionSchedule.map(([date, milestone]) => (
+                  <div key={date} className="flex flex-wrap justify-between gap-x-3 gap-y-0.5 py-2">
+                    <dt className="font-extrabold text-emerald-900">{date}</dt>
+                    <dd className="font-semibold text-slate-700">{milestone}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="mt-3 text-sm leading-6 text-slate-600">
+                Email the nominee’s name and proposed board position to{" "}
+                <a href="mailto:mhnamembers@gmail.com" className="font-bold text-blue-900 underline decoration-blue-900/35 underline-offset-4 transition hover:text-emerald-800">
+                  mhnamembers@gmail.com
+                </a>
+                .
+              </p>
+            </section>
           </div>
         </div>
       </section>
@@ -367,7 +361,7 @@ export default function Home() {
 
         <div className="relative z-10 mx-auto max-w-7xl">
           <SectionHeader
-            eyebrow="Holiday Event"
+            eyebrow="Past Holiday Event"
             title="Progressive Holiday Dinner."
             subtitle="Three homes, three courses, Christmas carols, and plenty of neighborly cheer along the way."
           />
@@ -383,7 +377,7 @@ export default function Home() {
                 <div className="relative z-10 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:pr-16">
                   <div>
                     <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-red-600 px-3 py-1 text-[0.66rem] font-extrabold uppercase tracking-[0.16em] text-white">
-                      Save the Date
+                      2026 Holiday Dinner
                     </span>
                     <h3 className="mt-1.5 text-xl font-extrabold tracking-tight sm:text-2xl">
                       Saturday, December 5, 2026
@@ -404,8 +398,8 @@ export default function Home() {
                 {holidayStops.map((stop, index) => (
                   <article key={stop.course} className="relative px-4 py-3 sm:px-5">
                     <div className={`absolute inset-y-0 left-0 w-1.5 ${stop.stepAccent}`} />
-                    <div className="grid grid-cols-[minmax(0,1fr)_7.75rem] gap-3 pl-2 lg:grid-cols-[8rem_minmax(0,1fr)_14rem] lg:items-center">
-                      <div className="col-span-2 flex items-center gap-2.5 lg:col-span-1 lg:flex-col lg:items-start">
+                    <div className="grid gap-3 pl-2 lg:grid-cols-[8rem_minmax(0,1fr)] lg:items-center">
+                      <div className="flex items-center gap-2.5 lg:flex-col lg:items-start">
                         <span className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-black text-white ${stop.stepAccent}`}>
                           {index + 1}
                         </span>
@@ -414,7 +408,7 @@ export default function Home() {
                         </span>
                       </div>
 
-                      <div className="col-span-2 min-w-0 lg:col-span-1">
+                      <div className="min-w-0">
                         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                           <h3 className="text-lg font-extrabold tracking-tight text-slate-950">
                             {stop.course}
@@ -422,48 +416,45 @@ export default function Home() {
                           <span className="text-sm font-bold text-emerald-800">{stop.host}</span>
                         </div>
                         <p className="mt-1 text-sm leading-5 text-slate-700">{stop.note}</p>
-                        <p className="mt-1.5 hidden text-sm leading-5 text-slate-600 lg:block">
+                        <p className="mt-1.5 text-sm leading-5 text-slate-600">
                           <span className="font-extrabold uppercase tracking-[0.12em] text-slate-500">Food team:</span>{" "}
                           <span className="font-bold text-slate-800">{stop.team}</span>
                         </p>
-                      </div>
-
-                      <div className="min-w-0 rounded-xl border border-slate-200/90 bg-white p-2 lg:hidden">
-                        <p className="text-[0.56rem] font-extrabold uppercase tracking-[0.1em] text-slate-500">
-                          Food team
-                        </p>
-                        <p className="mt-0.5 text-[0.7rem] font-bold leading-4 text-slate-800">
-                          {stop.team}
-                        </p>
-                      </div>
-
-                      <div className="min-w-0 self-start rounded-xl border border-slate-200/90 bg-slate-50/80 p-2 lg:self-auto lg:text-right">
-                        <p className="text-[0.56rem] font-extrabold uppercase tracking-[0.1em] text-slate-500 sm:text-[0.64rem] sm:tracking-[0.15em]">
-                          Join this team
-                        </p>
-                        <div className="mt-1 flex flex-wrap items-baseline gap-x-1.5 lg:justify-end">
-                          <span className="text-[0.68rem] font-semibold leading-4 text-slate-700 sm:text-xs">
-                            {stop.contactInstruction} at
-                          </span>
-                          <a
-                            href={`tel:${stop.tel}`}
-                            className="text-[0.82rem] font-black tracking-tight text-blue-950 underline decoration-emerald-600 decoration-2 underline-offset-4 transition hover:text-emerald-800 sm:text-sm"
-                          >
-                            {stop.phone}
-                          </a>
-                        </div>
                       </div>
                     </div>
                   </article>
                 ))}
               </div>
 
-              <div className="border-t border-red-100 bg-red-50/80 px-4 py-3.5 sm:px-5">
-                <p className="text-xs leading-5 text-red-950 sm:text-sm">
-                  <span className="font-extrabold uppercase tracking-[0.12em]">Elf/Chef volunteers:</span>{" "}
-                  To help with a course, call or text the team contact listed above and ask to join that food team — joining simply means bringing a dish. Host addresses are shared in the neighborhood email.
+              <section id="holiday-thanks" aria-labelledby="holiday-thanks-title" className="border-t border-red-100 bg-red-50/80 p-4 sm:p-5">
+                <h3 id="holiday-thanks-title" className="text-lg font-extrabold tracking-tight text-slate-950">
+                  Thank you, Earline and our hosts!
+                </h3>
+                <p className="mt-1.5 text-sm leading-6 text-slate-700">
+                  A special shout-out to Earline Laguerela for bringing the delicious, beautifully presented roasted chicken, and to BK, Rosantina, and Jo for hosting our Progressive Christmas Dinner.
                 </p>
-              </div>
+                <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                  {holidayDinnerPhotos.map(({ file, alt }) => (
+                    <li key={file} className="relative aspect-[4/3] overflow-hidden rounded-xl border border-red-100 bg-white">
+                      <Image
+                        src={`/photos/holiday-dinner/${file}`}
+                        alt={alt}
+                        fill
+                        sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+                        className="object-contain"
+                      />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+
+              {hasChristmasPhotos && (
+                <div className="border-t border-red-100 bg-red-50/80 px-4 py-3.5 sm:px-5">
+                  <a href="#photos" className="text-sm font-bold text-red-900 underline underline-offset-4 transition hover:text-emerald-800">
+                    See Christmas party photos in the community gallery
+                  </a>
+                </div>
+              )}
             </div>
           </Reveal>
         </div>
@@ -501,7 +492,7 @@ export default function Home() {
                     href="#committee"
                     className="text-xs font-bold text-blue-900 underline decoration-blue-900/30 underline-offset-4 transition hover:text-emerald-800 sm:text-sm"
                   >
-                    Meet the 2026 Committee →
+                    Meet the 2026 Executive Board →
                   </a>
                 </div>
               </div>
@@ -558,7 +549,7 @@ export default function Home() {
           <Reveal className="mt-4">
             <div className="flex flex-col items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/90 px-5 py-3 text-center sm:flex-row sm:text-left">
               <p className="text-xs font-semibold text-emerald-950 sm:text-sm">
-                Have a neighborhood question, suggestion, or concern? Reach out to an MHNA Executive Committee member anytime.
+                Have a neighborhood question, suggestion, or concern? Reach out to an MHNA Executive Board member anytime.
               </p>
               <a
                 href="#contact"
@@ -571,18 +562,18 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Executive Committee & District 8 */}
+      {/* Executive Board & District 8 */}
       <section id="committee" className="border-b border-slate-200/80 bg-slate-50 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
         <div className="mx-auto max-w-7xl">
           <SectionHeader
             eyebrow="2026 Leadership"
-            title="Neighbors serving neighbors."
+            title="Current 2026 MHNA Executive Board"
             subtitle="Volunteer officers elected by residents, alongside our City of San Antonio District 8 representatives."
             align="center"
           />
 
           <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-            {committee.map(([name, role, initials], i) => (
+            {board.map(([name, role, initials], i) => (
               <Reveal key={name} delay={i * 55} className="h-full">
                 <div className={`flex h-full items-center gap-3.5 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs ${cardLift}`}>
                   <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-950 to-emerald-700 text-xs font-extrabold text-white shadow-xs">
@@ -804,7 +795,7 @@ export default function Home() {
                 Have a concern, idea, or new neighbor to welcome?
               </h2>
               <p className="mt-1.5 text-sm leading-6 text-slate-600 sm:text-[0.95rem]">
-                Reach out to the association, join us December 5th for the Progressive Holiday Dinner, or say hello at an upcoming meeting.
+                Reach out to the association or say hello at an upcoming meeting.
               </p>
             </div>
             <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/70 p-4 sm:p-5">
@@ -818,7 +809,7 @@ export default function Home() {
                 mhnamembers@gmail.com
               </a>
               <p className="mt-1 text-xs font-medium text-slate-600">
-                Monitored by MHNA Executive Committee volunteers
+                Monitored by MHNA Executive Board volunteers
               </p>
             </div>
           </div>

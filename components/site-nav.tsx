@@ -7,7 +7,7 @@ const links = [
   ["Party", "#holiday-party"],
   ["About", "#about"],
   ["Guidelines", "#guidelines"],
-  ["Committee", "#committee"],
+  ["Board", "#committee"],
   ["Photos", "#photos"],
   ["Resources", "#resources"],
   ["Contact", "#contact"],
