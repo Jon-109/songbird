@@ -13,6 +13,7 @@ export function PhotoCarousel({ photos, compact = false }: { photos: CarouselPho
   const resumeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [perView, setPerView] = useState(compact ? 2 : 3);
   const [activePage, setActivePage] = useState(0);
+  const [firstVisiblePhoto, setFirstVisiblePhoto] = useState(0);
 
   const getMetrics = useCallback(() => {
     const track = trackRef.current;
@@ -36,6 +37,8 @@ export function PhotoCarousel({ photos, compact = false }: { photos: CarouselPho
   }, [getMetrics]);
 
   const pageCount = Math.max(1, Math.ceil(photos.length / perView));
+  const photoRangeStart = firstVisiblePhoto + 1;
+  const photoRangeEnd = Math.min(firstVisiblePhoto + perView, photos.length);
 
   const scrollToPage = useCallback(
     (page: number) => {
@@ -97,6 +100,10 @@ export function PhotoCarousel({ photos, compact = false }: { photos: CarouselPho
     if (!track) return;
     const { stepSize, visible, maxScroll } = getMetrics();
     if (stepSize <= 0) return;
+    if (compact) {
+      const first = Math.round(track.scrollLeft / stepSize);
+      setFirstVisiblePhoto(Math.max(0, Math.min(first, photos.length - visible)));
+    }
     const totalPages = Math.max(1, Math.ceil(photos.length / visible));
     if (maxScroll > 0 && track.scrollLeft >= maxScroll - 12) {
       setActivePage(totalPages - 1);
@@ -159,7 +166,9 @@ export function PhotoCarousel({ photos, compact = false }: { photos: CarouselPho
             />
           ))}
           <span className="whitespace-nowrap text-xs font-semibold tabular-nums text-slate-500 sm:ml-2">
-            {Math.min(activePage + 1, pageCount)} / {pageCount}
+            {compact
+              ? `Photos ${photoRangeStart}–${photoRangeEnd} of ${photos.length}`
+              : `${Math.min(activePage + 1, pageCount)} / ${pageCount}`}
           </span>
         </div>
       )}
